@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملاذ الدراسة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        :root {
+            --primary-color: #4a6572;
+            --secondary-color: #f9aa33;
+            --text-color: #ffffff;
+            --bg-overlay: rgba(0, 0, 0, 0.4);
+            --transition: all 0.4s ease;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 1.5s ease-in-out;
+            position: relative;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.2);
+            z-index: -1;
+        }
+        
+        /* العناصر الرئيسية */
+        .main-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        /* عناصر الواجهة الموحدة */
+        .styled-container {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.5s ease;
+        }
+
+        .styled-container.no-bg {
+            background: transparent;
+            backdrop-filter: none;
+            box-shadow: none;
+            border: none;
+        }
+
+        /* الساعة والتاريخ */
+        .datetime-container {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s ease;
+        }
+        
+        .datetime-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .datetime-container .time {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .datetime-container .date {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-top: -5px;
+        }
+
+        /* المؤقت */
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative; /* Changed to relative for centering */
+            transform: none; /* Reset transform */
+            z-index: 5;
+            transition: all 0.5s ease;
+        }
+
+        .timer-container.hidden-controls .timer-buttons {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+        
+        .timer-display {
+            font-size: 5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 20px;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+        }
+
+        .timer-status {
+            font-size: 1.8rem;
+            opacity: 0.9;
+        }
+        
+        .timer-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        .timer-buttons button {
+            background: var(--secondary-color);
+            color: var(--text-color);
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .timer-buttons button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* الإعدادات */
+        .settings-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 20;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: var(--transition);
+        }
+
+        .settings-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .settings-btn:hover {
+            background: rgba(0, 0, 0, 0.6);
+            transform: rotate(30deg) scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .settings-panel {
+            position: absolute;
+            top: 100px;
+            right: 30px;
+            width: 400px;
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 25px;
+            padding: 30px;
+            z-index: 30;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transform: translateX(150%);
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+            opacity: 0;
+        }
+
+        .settings-panel.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .settings-panel h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .settings-section {
+            margin-bottom: 28px;
+        }
+
+        .settings-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-section .grid-cols-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .settings-section .grid-cols-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .settings-section .flex-col {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-section label {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .settings-section input[type="number"], .settings-section input[type="file"], .settings-section select, .settings-section .input-group input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+        }
+
+        .settings-section .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .settings-section select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23f9aa33" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: left 0.5rem top 50%;
+            background-size: 1.5rem auto;
+            padding-left: 2.5rem;
+            text-align: right;
+        }
+
+        .settings-section input[type="file"] {
+            cursor: pointer;
+        }
+
+        .settings-section .file-label {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .settings-section .file-label:hover {
+            background-color: #e69524;
+            transform: translateY(-2px);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1/1;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            background: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-item:hover, .gallery-item.active {
+            opacity: 1;
+            transform: scale(1.08);
+            border-color: var(--secondary-color);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .settings-panel .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .settings-panel .button-group button {
+            background: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .settings-panel .button-group button:hover {
+            background-color: #e69524;
+            transform: translateY(-2px);
+        }
+
+        .warning-message {
+            background-color: #f9aa33;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            animation: fadeInOut 3s forwards;
+            display: none;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; top: 80px; }
+            10% { opacity: 1; top: 100px; }
+            90% { opacity: 1; top: 100px; }
+            100% { opacity: 0; top: 80px; }
+        }
+
+        /* Motivational Quote Styling */
+        .motivational-quote {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+            max-width: 90%;
+            font-size: 1rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            white-space: pre-wrap;
+            overflow: hidden;
+            margin-bottom: 20px;
+            height: 0;
+            display: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap; /* Added for proper text wrapping */
+        }
+
+        /* Typing animation */
+        .typing::after {
+            content: "|";
+            display: inline-block;
+            animation: blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: white; }
+        }
+
+        .settings-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .settings-toggle input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 40px;
+            height: 20px;
+            background: #ccc;
+            border-radius: 10px;
+            position: relative;
+            transition: background 0.3s ease;
+            outline: none;
+        }
+
+        .settings-toggle input[type="checkbox"]:checked {
+            background: var(--secondary-color);
+        }
+
+        .settings-toggle input[type="checkbox"]::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .settings-toggle input[type="checkbox"]:checked::before {
+            transform: translateX(-20px);
+        }
+
+        .fullscreen-btn {
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(0,0,0,0.6);
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .timer-display {
+                font-size: 3.5rem;
+            }
+            .timer-status {
+                font-size: 1.2rem;
+            }
+            .settings-panel {
+                width: 90%;
+                right: 5%;
+                left: 5%;
+                top: 80px;
+            }
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .datetime-container {
+                left: 10px;
+                bottom: 10px;
+                font-size: 0.8rem;
+            }
+            .datetime-container .time {
+                font-size: 2rem;
+            }
+            .settings-btn {
+                top: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container" id="main-content">
+        <div class="overlay"></div>
+        
+        <!-- الساعة والتاريخ -->
+        <div class="datetime-container styled-container" id="datetime-container">
+            <div class="time" id="current-time">00:00:00</div>
+            <div class="date" id="current-date">السبت, 1 يناير</div>
+        </div>
+        
+        <!-- المؤقت -->
+        <div class="timer-container styled-container" id="timer-container">
+            <!-- عبارة تحفيزية -->
+            <div class="motivational-quote" id="motivational-quote"></div>
+            <div class="timer-display" id="timer-display">00:00</div>
+            <div class="timer-status" id="timer-status">جاهز للبدء</div>
+            <div class="timer-buttons" id="timer-buttons">
+                <button id="start-btn"><i class="fas fa-play"></i> ابدأ</button>
+                <button id="reset-btn"><i class="fas fa-sync-alt"></i> إعادة تعيين</button>
+            </div>
+        </div>
+
+        <!-- إعدادات -->
+        <div class="settings-btn" id="settings-btn">
+            <i class="fas fa-cog"></i>
+        </div>
+        
+        <div class="settings-panel" id="settings-panel">
+            <h2><i class="fas fa-sliders-h"></i> إعدادات الدراسة</h2>
+            
+            <!-- إعدادات المؤقت -->
+            <div class="settings-section">
+                <h3><i class="fas fa-clock"></i> تخصيص المؤقت</h3>
+                <div class="button-group">
+                    <button id="pomodoro-btn">بومودورو (25/5)</button>
+                    <button id="focused-btn">مركز (50/10)</button>
+                </div>
+                <div class="grid-cols-2 mt-5">
+                    <div class="flex-col">
+                        <label for="study-hours">دراسة (ساعات)</label>
+                        <input type="number" id="study-hours" value="0" min="0">
+                    </div>
+                    <div class="flex-col">
+                        <label for="study-minutes">دراسة (دقائق)</label>
+                        <input type="number" id="study-minutes" value="25" min="1">
+                    </div>
+                    <div class="flex-col">
+                        <label for="break-hours">راحة (ساعات)</label>
+                        <input type="number" id="break-hours" value="0" min="0">
+                    </div>
+                    <div class="flex-col">
+                        <label for="break-minutes">راحة (دقائق)</label>
+                        <input type="number" id="break-minutes" value="5" min="1">
+                    </div>
+                </div>
+                <!-- حقل الفترة المتقطعة -->
+                <div class="flex-col mt-5">
+                    <label for="break-frequency">راحة بعد كل (دقائق)</label>
+                    <input type="number" id="break-frequency" value="60" min="1">
+                </div>
+
+                <div class="button-group">
+                    <button id="save-timer-btn"><i class="fas fa-save"></i> حفظ</button>
+                </div>
+            </div>
+
+            <!-- إحصائيات الجلسات -->
+            <div class="settings-section">
+                <h3><i class="fas fa-chart-line"></i> إحصائيات الجلسات</h3>
+                <div class="grid-cols-2">
+                    <div class="flex-col">
+                        <label>إجمالي الدراسة</label>
+                        <div id="total-study-time" class="p-2 bg-gray-800 rounded-lg text-lg text-center">00h 00m</div>
+                    </div>
+                    <div class="flex-col">
+                        <label>إجمالي الراحة</label>
+                        <div id="total-break-time" class="p-2 bg-gray-800 rounded-lg text-lg text-center">00h 00m</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعدادات التحفيز -->
+            <div class="settings-section">
+                <h3><i class="fas fa-lightbulb"></i> عبارات تحفيزية</h3>
+                <div class="settings-toggle">
+                    <label for="motivation-toggle">تفعيل العبارات</label>
+                    <input type="checkbox" id="motivation-toggle">
+                </div>
+                <div class="flex-col mt-3">
+                    <label for="motivation-frequency">الظهور كل (دقائق)</label>
+                    <input type="number" id="motivation-frequency" value="5" min="1">
+                </div>
+            </div>
+            
+            <!-- إعدادات الخلفية -->
+            <div class="settings-section">
+                <h3><i class="fas fa-images"></i> مكتبة الخلفيات</h3>
+                <div class="gallery" id="background-gallery">
+                    <!-- سيتم ملؤها بواسطة JavaScript -->
+                </div>
+                <div class="flex-col mt-5">
+                    <button id="refresh-backgrounds-btn" class="bg-gray-700 text-white py-2 px-4 rounded-full w-full transition-colors hover:bg-gray-600"><i class="fas fa-sync-alt ml-2"></i> تحديث الصور</button>
+                </div>
+            </div>
+
+            <!-- إعدادات ملء الشاشة -->
+            <div class="settings-section">
+                <h3><i class="fas fa-expand"></i> وضع ملء الشاشة</h3>
+                <div class="button-group">
+                    <button id="fullscreen-btn" class="fullscreen-btn bg-gray-700 text-white py-2 px-4 rounded-full w-full transition-colors hover:bg-gray-600">
+                        <i class="fas fa-expand ml-2"></i> تفعيل ملء الشاشة
+                    </button>
+                </div>
+            </div>
+            
+            <!-- إعدادات الواجهة -->
+            <div class="settings-section">
+                <h3><i class="fas fa-eye"></i> خيارات العرض</h3>
+                <div class="settings-toggle">
+                    <label for="datetime-toggle">إخفاء/إظهار الوقت والتاريخ</label>
+                    <input type="checkbox" id="datetime-toggle" checked>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="warning-message" id="warning-message"></div>
+
+    <script type="module">
+        const mainContent = document.getElementById('main-content');
+        const currentTimeEl = document.getElementById('current-time');
+        const currentDateEl = document.getElementById('current-date');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsPanel = document.getElementById('settings-panel');
+        const warningMessage = document.getElementById('warning-message');
+        const timerContainer = document.getElementById('timer-container');
+        const datetimeContainer = document.getElementById('datetime-container');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerStatus = document.getElementById('timer-status');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const studyHoursInput = document.getElementById('study-hours');
+        const studyMinutesInput = document.getElementById('study-minutes');
+        const breakHoursInput = document.getElementById('break-hours');
+        const breakMinutesInput = document.getElementById('break-minutes');
+        const breakFrequencyInput = document.getElementById('break-frequency');
+        const saveTimerBtn = document.getElementById('save-timer-btn');
+        const pomodoroBtn = document.getElementById('pomodoro-btn');
+        const focusedBtn = document.getElementById('focused-btn');
+        const totalStudyTimeEl = document.getElementById('total-study-time');
+        const totalBreakTimeEl = document.getElementById('total-break-time');
+        const backgroundGallery = document.getElementById('background-gallery');
+        const motivationalQuoteEl = document.getElementById('motivational-quote');
+        const motivationToggle = document.getElementById('motivation-toggle');
+        const motivationFrequencyInput = document.getElementById('motivation-frequency');
+        const datetimeToggle = document.getElementById('datetime-toggle');
+        const refreshBackgroundsBtn = document.getElementById('refresh-backgrounds-btn');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+        let timer;
+        let isStudySession = true;
+        let studyDuration = (parseInt(studyHoursInput.value) * 3600) + (parseInt(studyMinutesInput.value) * 60);
+        let breakDuration = (parseInt(breakHoursInput.value) * 3600) + (parseInt(breakMinutesInput.value) * 60);
+        let timeLeft = studyDuration;
+        let isPaused = true;
+        let currentBgIndex = 0;
+        let totalStudyTime = parseInt(localStorage.getItem('totalStudyTime')) || 0;
+        let totalBreakTime = parseInt(localStorage.getItem('totalBreakTime')) || 0;
+        let quoteInterval;
+        let breakFrequency = parseInt(breakFrequencyInput.value) * 60;
+        let studyTimeSinceLastBreak = 0;
+        let backgroundImages = []; 
+        let backgroundSources = []; 
+        let typingTimeout;
+
+        function showWarning(message) {
+            if (warningMessage) {
+                warningMessage.textContent = message;
+                warningMessage.style.display = 'block';
+                setTimeout(() => {
+                    warningMessage.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        async function fetchPexelsPhotos() {
+            const PEXELS_API_KEY = "y9VvhRdxHq1VxChQlpnbvjYVZkCHqeQ3MPmn7jSkcKebEDb1FkOqFpPx";
+            const queries = ["calm nature no people", "peaceful forest desktop wallpaper", "minimalist landscape", "tranquil scenery", "calm forest"];
+            const randomQuery = queries[Math.floor(Math.random() * queries.length)];
+            const url = `https://api.pexels.com/v1/search?query=${randomQuery}&per_page=20&orientation=landscape`;
+
+            try {
+                showWarning('جارٍ تحميل خلفيات جديدة...');
+                const response = await fetch(url, {
+                    headers: {
+                        Authorization: PEXELS_API_KEY
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error(`Pexels API request failed with status: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.photos && data.photos.length > 0) {
+                    backgroundSources = data.photos.map(photo => ({
+                        full: photo.src.large2x || photo.src.large,
+                        thumbnail: photo.src.small
+                    }));
+                    localStorage.setItem('backgroundSources', JSON.stringify(backgroundSources));
+                    initGallery();
+                    loadRandomBackground();
+                    showWarning('تم تحديث صور الخلفيات بنجاح!');
+                } else {
+                    showWarning('لم يتم العثور على صور جديدة. يرجى المحاولة مرة أخرى لاحقًا.');
+                }
+            } catch (error) {
+                console.error('Error fetching Pexels images:', error);
+                showWarning('فشل تحميل الصور من Pexels. قد يكون هناك مشكلة في الاتصال أو المفتاح.');
+                backgroundSources = [
+                    {full: 'https://images.pexels.com/photos/1037992/pexels-photo-1037992.jpeg?auto=compress&cs=tinysrgb&w=1920&dpr=1', thumbnail: 'https://images.pexels.com/photos/1037992/pexels-photo-1037992.jpeg?auto=compress&cs=tinysrgb&h=130'},
+                    {full: 'https://images.pexels.com/photos/1563256/pexels-photo-1563256.jpeg?auto=compress&cs=tinysrgb&w=1920&dpr=1', thumbnail: 'https://images.pexels.com/photos/1563256/pexels-photo-1563256.jpeg?auto=compress&cs=tinysrgb&h=130'},
+                    {full: 'https://images.pexels.com/photos/1367192/pexels-photo-1367192.jpeg?auto=compress&cs=tinysrgb&w=1920&dpr=1', thumbnail: 'https://images.pexels.com/photos/1367192/pexels-photo-1367192.jpeg?auto=compress&cs=tinysrgb&h=130'},
+                    {full: 'https://images.pexels.com/photos/176851/pexels-photo-176851.jpeg?auto=compress&cs=tinysrgb&w=1920&dpr=1', thumbnail: 'https://images.pexels.com/photos/176851/pexels-photo-176851.jpeg?auto=compress&cs=tinysrgb&h=130'}
+                ];
+                initGallery();
+                loadRandomBackground();
+            }
+        }
+
+        function initApp() {
+            setupEventListeners();
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            loadSettings();
+            
+            const cachedSources = localStorage.getItem('backgroundSources');
+            if (cachedSources) {
+                backgroundSources = JSON.parse(cachedSources);
+                initGallery();
+                loadRandomBackground();
+            } else {
+                fetchPexelsPhotos();
+            }
+
+            updateTimerDisplay();
+            updateTotalTimeDisplay();
+            showMotivationalQuote("welcome");
+        }
+
+        function loadSettings() {
+             const settings = JSON.parse(localStorage.getItem('timerSettings'));
+             if (settings) {
+                studyHoursInput.value = settings.studyHours;
+                studyMinutesInput.value = settings.studyMinutes;
+                breakHoursInput.value = settings.breakHours;
+                breakMinutesInput.value = settings.breakMinutes;
+                breakFrequencyInput.value = settings.breakFrequency;
+                motivationToggle.checked = settings.motivationEnabled;
+                motivationFrequencyInput.value = settings.motivationFrequency;
+                datetimeToggle.checked = settings.datetimeEnabled;
+                updateDatetimeVisibility();
+                saveTimerSettings(false);
+             }
+        }
+
+        function saveSettings() {
+             const settings = {
+                studyHours: parseInt(studyHoursInput.value),
+                studyMinutes: parseInt(studyMinutesInput.value),
+                breakHours: parseInt(breakHoursInput.value),
+                breakMinutes: parseInt(breakMinutesInput.value),
+                breakFrequency: parseInt(breakFrequencyInput.value),
+                motivationEnabled: motivationToggle.checked,
+                motivationFrequency: parseInt(motivationFrequencyInput.value),
+                datetimeEnabled: datetimeToggle.checked
+             };
+             localStorage.setItem('timerSettings', JSON.stringify(settings));
+        }
+
+        function updateDatetimeVisibility() {
+            if (datetimeToggle.checked) {
+                datetimeContainer.classList.remove('hidden');
+            } else {
+                datetimeContainer.classList.add('hidden');
+            }
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const timeOptions = { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true };
+            const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+            
+            currentTimeEl.textContent = now.toLocaleTimeString('ar-EG', timeOptions);
+            currentDateEl.textContent = now.toLocaleDateString('ar-EG', dateOptions);
+        }
+
+        function loadRandomBackground() {
+            if (backgroundSources.length === 0) {
+                document.body.style.backgroundImage = 'none';
+                document.body.style.backgroundColor = '#2c3e50';
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * backgroundSources.length);
+            const imageUrl = backgroundSources[randomIndex].full;
+            
+            const img = new Image();
+            img.onload = () => {
+                document.body.style.backgroundImage = `url('${imageUrl}')`;
+                currentBgIndex = randomIndex;
+                updateActiveThumbnail();
+            };
+            img.onerror = () => {
+                console.error('فشل تحميل الصورة:', imageUrl);
+                showWarning('فشل تحميل الصورة المحددة. سيتم استخدام خلفية افتراضية.');
+                document.body.style.backgroundImage = 'none';
+                document.body.style.backgroundColor = '#2c3e50';
+            };
+            img.src = imageUrl;
+        }
+        
+        function initGallery() {
+            backgroundGallery.innerHTML = '';
+            backgroundSources.forEach((source, index) => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.dataset.index = index;
+
+                const img = document.createElement('img');
+                img.src = source.thumbnail;
+                img.alt = `خلفية ${index + 1}`;
+                img.loading = "lazy";
+                
+                galleryItem.appendChild(img);
+                backgroundGallery.appendChild(galleryItem);
+            });
+            
+            updateActiveThumbnail();
+        }
+        
+        function updateActiveThumbnail() {
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const activeItem = document.querySelector(`.gallery-item[data-index="${currentBgIndex}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+        }
+        
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+        
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatTime(timeLeft);
+        }
+
+        function updateTotalTimeDisplay() {
+            const studyHours = Math.floor(totalStudyTime / 3600);
+            const studyMinutes = Math.floor((totalStudyTime % 3600) / 60);
+            const breakHours = Math.floor(totalBreakTime / 3600);
+            const breakMinutes = Math.floor((totalBreakTime % 3600) / 60);
+
+            totalStudyTimeEl.textContent = `${studyHours.toString().padStart(2, '0')}h ${studyMinutes.toString().padStart(2, '0')}m`;
+            totalBreakTimeEl.textContent = `${breakHours.toString().padStart(2, '0')}h ${breakMinutes.toString().padStart(2, '0')}m`;
+        }
+
+        function updateStatsInDB() {
+            localStorage.setItem('totalStudyTime', totalStudyTime);
+            localStorage.setItem('totalBreakTime', totalBreakTime);
+            updateTotalTimeDisplay();
+        }
+        
+        async function showMotivationalQuote(state = 'study') {
+            const systemPrompt = "You are a professional motivational speaker. Provide a short, powerful, and friendly message for a student. The message should be highly positive and encouraging. Use emojis to make the message more engaging and lively. The message should be in Arabic and suitable for a student in a study session or a break. Do not add titles or headings. The response should be concise and direct.";
+            let userQuery;
+            
+            if (state === 'study') {
+                userQuery = "اقتراح رسالة تحفيزية قصيرة وعميقة لطالب في جلسة دراسة، تركز على الإنجاز والتركيز.";
+            } else if (state === 'break') {
+                userQuery = "اقتراح رسالة تحفيزية قصيرة وعميقة لطالب في جلسة راحة، تركز على أهمية الاسترخاء وتجديد الطاقة.";
+            } else {
+                userQuery = "اقتراح رسالة ترحيب تحفيزية قصيرة وجذابة لطالب يبدأ يومه الدراسي.";
+            }
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            motivationalQuoteEl.style.opacity = '0';
+            motivationalQuoteEl.classList.remove('typing');
+            clearTimeout(typingTimeout);
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API response was not ok: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const quoteText = data.candidates?.[0]?.content?.parts?.[0]?.text || "لا شيء مستحيل، انطلق الآن!";
+                
+                motivationalQuoteEl.textContent = '';
+                motivationalQuoteEl.style.display = 'flex';
+                motivationalQuoteEl.style.height = 'auto';
+                
+                let i = 0;
+                const typingEffect = () => {
+                    if (i < quoteText.length) {
+                        motivationalQuoteEl.textContent += quoteText.charAt(i);
+                        i++;
+                        typingTimeout = setTimeout(typingEffect, 30);
+                    } else {
+                        motivationalQuoteEl.classList.remove('typing');
+                        setTimeout(() => {
+                            motivationalQuoteEl.style.opacity = '0';
+                            setTimeout(() => {
+                                motivationalQuoteEl.style.display = 'none';
+                                motivationalQuoteEl.style.height = '0';
+                            }, 500);
+                        }, 10000);
+                    }
+                };
+
+                motivationalQuoteEl.style.opacity = '1';
+                motivationalQuoteEl.classList.add('typing');
+                typingEffect();
+                
+            } catch (error) {
+                console.error('Error fetching quote:', error);
+                const fallbackQuote = state === 'study' ? "التركيز هو مفتاح النجاح. أنت تستطيع!" : "الراحة جزء من النجاح. استرخِ ثم انطلق!";
+                motivationalQuoteEl.textContent = fallbackQuote;
+                motivationalQuoteEl.style.display = 'flex';
+                motivationalQuoteEl.style.height = 'auto';
+                motivationalQuoteEl.style.opacity = '1';
+                setTimeout(() => {
+                    motivationalQuoteEl.style.opacity = '0';
+                    setTimeout(() => {
+                        motivationalQuoteEl.style.display = 'none';
+                        motivationalQuoteEl.style.height = '0';
+                    }, 500);
+                }, 10000);
+            }
+        }
+
+        function startTimer() {
+            if (!isPaused) return;
+            isPaused = false;
+            
+            const motivationEnabled = motivationToggle.checked;
+            const motivationFrequency = parseInt(motivationFrequencyInput.value);
+
+            if (motivationEnabled && motivationFrequency > 0) {
+                showMotivationalQuote("study");
+                quoteInterval = setInterval(() => showMotivationalQuote("study"), motivationFrequency * 60000);
+            }
+
+            if (settingsBtn) settingsBtn.classList.add('hidden');
+            if (settingsPanel) settingsPanel.classList.remove('active');
+            if (timerContainer) timerContainer.classList.add('no-bg');
+            if (datetimeContainer) datetimeContainer.classList.add('no-bg');
+            if (timerContainer) timerContainer.classList.add('hidden-controls');
+            
+            timerStatus.textContent = isStudySession ? 'جلسة دراسة' : 'جلسة راحة';
+
+            timer = setInterval(() => {
+                timeLeft--;
+                if (isStudySession) {
+                    totalStudyTime++;
+                    studyTimeSinceLastBreak++;
+                } else {
+                    totalBreakTime++;
+                }
+
+                updateTimerDisplay();
+
+                if (isStudySession && breakFrequency > 0 && studyTimeSinceLastBreak > 0 && (studyTimeSinceLastBreak % breakFrequency) === 0) {
+                    clearInterval(timer);
+                    if (quoteInterval) clearInterval(quoteInterval);
+                    updateStatsInDB();
+                    isStudySession = false;
+                    timeLeft = breakDuration;
+                    updateTimerDisplay();
+                    
+                    isPaused = true;
+                    if (settingsBtn) settingsBtn.classList.remove('hidden');
+                    if (timerContainer) timerContainer.classList.remove('hidden-controls');
+                    if (timerContainer) timerContainer.classList.remove('no-bg');
+                    if (datetimeContainer) datetimeContainer.classList.remove('no-bg');
+
+                    timerStatus.textContent = 'جاهز للبدء';
+                    showWarning('حان وقت الراحة القصيرة!');
+                    showMotivationalQuote("break");
+                } else if (timeLeft < 0) {
+                    clearInterval(timer);
+                    if (quoteInterval) clearInterval(quoteInterval);
+                    updateStatsInDB();
+                    isStudySession = !isStudySession;
+                    timeLeft = isStudySession ? studyDuration : breakDuration;
+                    updateTimerDisplay();
+                    
+                    isPaused = true;
+                    if (settingsBtn) settingsBtn.classList.remove('hidden');
+                    if (timerContainer) timerContainer.classList.remove('hidden-controls');
+                    if (timerContainer) timerContainer.classList.remove('no-bg');
+                    if (datetimeContainer) datetimeContainer.classList.remove('no-bg');
+                    
+                    if (isStudySession) {
+                        timerStatus.textContent = 'جاهز للبدء';
+                        studyTimeSinceLastBreak = 0;
+                        showMotivationalQuote("study");
+                    } else {
+                        timerStatus.textContent = 'جاهز للبدء';
+                        showMotivationalQuote("break");
+                    }
+                    showWarning('انتهت الجلسة. انقر للبدء!');
+                }
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            isPaused = true;
+            clearInterval(timer);
+            if (quoteInterval) clearInterval(quoteInterval);
+            if (timerContainer) timerContainer.classList.remove('hidden-controls');
+            if (settingsBtn) settingsBtn.classList.remove('hidden');
+            if (timerContainer) timerContainer.classList.remove('no-bg');
+            if (datetimeContainer) datetimeContainer.classList.remove('no-bg');
+            updateStatsInDB();
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            if (quoteInterval) clearInterval(quoteInterval);
+            isPaused = true;
+            isStudySession = true;
+            timeLeft = studyDuration;
+            studyTimeSinceLastBreak = 0;
+            updateTimerDisplay();
+            timerStatus.textContent = 'جاهز للبدء';
+            if (timerContainer) timerContainer.classList.remove('hidden-controls');
+            if (timerContainer) timerContainer.classList.remove('no-bg');
+            if (datetimeContainer) datetimeContainer.classList.remove('no-bg');
+            if (settingsBtn) settingsBtn.classList.remove('hidden');
+        }
+        
+        function saveTimerSettings(show=true) {
+            const newStudyDuration = (parseInt(studyHoursInput.value) * 3600) + (parseInt(studyMinutesInput.value) * 60);
+            const newBreakDuration = (parseInt(breakHoursInput.value) * 3600) + (parseInt(breakMinutesInput.value) * 60);
+            const newBreakFrequency = parseInt(breakFrequencyInput.value) * 60;
+            
+            if (isNaN(newStudyDuration) || isNaN(newBreakDuration) || (newStudyDuration + newBreakDuration) <= 0 || isNaN(newBreakFrequency) || newBreakFrequency <= 0) {
+                showWarning('الرجاء إدخال أرقام صحيحة للوقت.');
+                return;
+            }
+            
+            studyDuration = newStudyDuration;
+            breakDuration = newBreakDuration;
+            breakFrequency = newBreakFrequency;
+            resetTimer();
+            saveSettings();
+            if (show) showWarning('تم حفظ إعدادات المؤقت بنجاح.');
+            
+            if (settingsPanel) settingsPanel.classList.remove('active');
+        }
+
+        function setPomodoro() {
+            studyHoursInput.value = 0;
+            studyMinutesInput.value = 25;
+            breakHoursInput.value = 0;
+            breakMinutesInput.value = 5;
+            breakFrequencyInput.value = 25;
+            saveTimerSettings();
+        }
+
+        function setFocused() {
+            studyHoursInput.value = 0;
+            studyMinutesInput.value = 50;
+            breakHoursInput.value = 0;
+            breakMinutesInput.value = 10;
+            breakFrequencyInput.value = 50;
+            saveTimerSettings();
+        }
+
+        function toggleFullscreen() {
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+
+            if (!isFullscreen) {
+                const element = document.documentElement;
+                if (element.requestFullscreen) {
+                    element.requestFullscreen();
+                } else if (element.mozRequestFullScreen) { // Firefox
+                    element.mozRequestFullScreen();
+                } else if (element.webkitRequestFullscreen) { // Chrome, Safari and Opera
+                    element.webkitRequestFullscreen();
+                } else if (element.msRequestFullscreen) { // IE/Edge
+                    element.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) { // Firefox
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) { // Chrome, Safari and Opera
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { // IE/Edge
+                    document.msExitFullscreen();
+                }
+            }
+        }
+        
+        function handleFullscreenChange() {
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+            if (isFullscreen) {
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress ml-2"></i> إيقاف ملء الشاشة';
+                settingsBtn.classList.add('hidden');
+                datetimeContainer.classList.add('hidden');
+            } else {
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand ml-2"></i> تفعيل ملء الشاشة';
+                settingsBtn.classList.remove('hidden');
+                datetimeContainer.classList.remove('hidden');
+            }
+        }
+
+        function setupEventListeners() {
+            if (settingsBtn) {
+                settingsBtn.addEventListener('click', () => {
+                    if (settingsPanel) settingsPanel.classList.toggle('active');
+                });
+            }
+            document.addEventListener('click', (e) => {
+                if (settingsPanel && settingsBtn && settingsPanel.classList.contains('active') && !settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) {
+                    settingsPanel.classList.remove('active');
+                }
+            });
+            
+            if (startBtn) startBtn.addEventListener('click', startTimer);
+            if (resetBtn) resetBtn.addEventListener('click', resetTimer);
+            if (saveTimerBtn) saveTimerBtn.addEventListener('click', () => saveTimerSettings(true));
+            if (pomodoroBtn) pomodoroBtn.addEventListener('click', setPomodoro);
+            if (focusedBtn) focusedBtn.addEventListener('click', setFocused);
+            
+            if (timerDisplay) {
+                timerDisplay.addEventListener('click', () => {
+                    if (timerContainer) timerContainer.classList.toggle('hidden-controls');
+                    if (!isPaused) {
+                        pauseTimer();
+                    }
+                });
+            }
+
+            if (backgroundGallery) {
+                backgroundGallery.addEventListener('click', (e) => {
+                    const galleryItem = e.target.closest('.gallery-item');
+                    if (galleryItem) {
+                        const index = parseInt(galleryItem.dataset.index);
+                        const source = backgroundSources[index].full;
+                        
+                        const img = new Image();
+                        img.onload = () => {
+                            document.body.style.backgroundImage = `url('${source}')`;
+                            currentBgIndex = index;
+                            updateActiveThumbnail();
+                            if(settingsPanel) settingsPanel.classList.remove('active');
+                        };
+                        img.onerror = () => {
+                            showWarning('فشل تحميل الصورة. قد يكون الرابط غير صالح.');
+                        };
+                        img.src = source;
+                    }
+                });
+            }
+            
+            if (datetimeToggle) {
+                datetimeToggle.addEventListener('change', () => {
+                    updateDatetimeVisibility();
+                    saveSettings();
+                });
+            }
+            if (refreshBackgroundsBtn) {
+                refreshBackgroundsBtn.addEventListener('click', fetchPexelsPhotos);
+            }
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', toggleFullscreen);
+            }
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+            document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+            document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+        }
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
